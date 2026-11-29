@@ -370,11 +370,31 @@ func constraintCaret(v, c *Version) bool {
 		return false
 	}
 
-	if v.segments[0] != c.segments[0] {
-		return false
+	// The version must keep every segment up to and including the left-most non-zero
+	// segment of the constraint, so ^1.2.3 is <2.0.0, ^0.2.3 is <0.3.0 and ^0.0.3 is <0.0.4.
+	// A constraint whose segments are all zero keeps all of them, so ^0.0 is <0.1.0.
+	keep := c.si
+	for i := 0; i < c.si; i++ {
+		if c.segments[i] != 0 {
+			keep = i + 1
+			break
+		}
+	}
+	for i := 0; i < keep; i++ {
+		if segmentAt(v, i) != c.segments[i] {
+			return false
+		}
 	}
 
 	return true
+}
+
+// segmentAt returns segment i of v, or 0 if v has fewer segments.
+func segmentAt(v *Version, i int) int64 {
+	if i < len(v.segments) {
+		return v.segments[i]
+	}
+	return 0
 }
 
 func constraintTilde(v, c *Version) bool {

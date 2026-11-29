@@ -106,6 +106,10 @@ constraints, err := version.NewConstraint(">= 1.0, < 1.4 || >= 2.0")
 // ^1.2.0 allows any 1.x version at or above 1.2.0
 caret, err := version.NewConstraint("^1.2.0")
 
+// for a 0.x version, ^ keeps the left-most non-zero segment:
+// ^0.2.0 allows any 0.2.x version at or above 0.2.0, and ^0.0.3 allows only 0.0.3
+caretZero, err := version.NewConstraint("^0.2.0")
+
 // ~1.2.0 allows any 1.2.x version at or above 1.2.0
 tilde, err := version.NewConstraint("~1.2.0")
 ```
