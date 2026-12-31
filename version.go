@@ -239,11 +239,22 @@ func (v *Version) equalSegments(other *Version) bool {
 	segmentsSelf := v.Segments64()
 	segmentsOther := other.Segments64()
 
-	if len(segmentsSelf) != len(segmentsOther) {
-		return false
+	// Missing segments are treated as zero, so versions that differ only
+	// in trailing zero segments (e.g. 1.2.3.0 and 1.2.3) have equal
+	// segments and Compare falls through to the prerelease comparison.
+	n := len(segmentsSelf)
+	if len(segmentsOther) > n {
+		n = len(segmentsOther)
 	}
-	for i, v := range segmentsSelf {
-		if v != segmentsOther[i] {
+	for i := 0; i < n; i++ {
+		var self, other int64
+		if i < len(segmentsSelf) {
+			self = segmentsSelf[i]
+		}
+		if i < len(segmentsOther) {
+			other = segmentsOther[i]
+		}
+		if self != other {
 			return false
 		}
 	}
